@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards - Ética Comunicativa de Habermas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .counter {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            margin-top: 15px;
+            font-size: 1.1em;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            perspective: 1000px;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 450px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .card-number {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 1.5em;
+            font-weight: bold;
+            background: rgba(255,255,255,0.3);
+            padding: 5px 15px;
+            border-radius: 10px;
+        }
+
+        .card-label {
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .card-content {
+            font-size: 1.8em;
+            text-align: center;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .card-back .card-content {
+            font-size: 1.3em;
+            text-align: left;
+        }
+
+        .icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        button {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(0,0,0,0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .hint {
+            text-align: center;
+            color: white;
+            font-size: 1.1em;
+            opacity: 0.8;
+            margin-top: 20px;
+        }
+
+        .category-tag {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.3);
+            padding: 5px 15px;
+            border-radius: 10px;
+            font-size: 0.9em;
+        }
+
+        ul {
+            text-align: left;
+            list-style-position: inside;
+        }
+
+        li {
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .flashcard {
+                height: 400px;
+            }
+
+            .card-content {
+                font-size: 1.4em;
+            }
+
+            .card-back .card-content {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>📚 Flashcards de Estudio</h1>
+        <p class="subtitle">La Ética Comunicativa - Búsqueda del Consenso</p>
+        <div class="counter">
+            <span id="current">1</span> / <span id="total">15</span>
+        </div>
+    </header>
+
+    <div class="controls">
+        <button onclick="previousCard()">⬅️ Anterior</button>
+        <button onclick="flipCard()">🔄 Voltear</button>
+        <button onclick="nextCard()">Siguiente ➡️</button>
+    </div>
+
+    <div class="container">
+        <div class="flashcard" id="flashcard" onclick="flipCard()">
+            <div class="card-face card-front">
+                <span class="card-number" id="cardNumber">1</span>
+                <span class="category-tag" id="category">Concepto</span>
+                <div class="icon">💬</div>
+                <div class="card-label">Pregunta</div>
+                <div class="card-content" id="question">
+                    ¿Qué es la ética comunicativa de Habermas?
+                </div>
+            </div>
+            <div class="card-face card-back">
+                <span class="card-number">1</span>
+                <div class="card-label">Respuesta</div>
+                <div class="card-content" id="answer">
+                    Es una ética dialógica o ética del discurso que propone que los acuerdos morales se logran a través del diálogo racional y la comunicación. Se basa en la teoría de la acción comunicativa y el concepto de democracia deliberativa.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p class="hint">💡 Haz clic en la tarjeta o usa el botón "Voltear" para ver la respuesta</p>
+
+    <script>
+        const flashcardsData = [
+            {
+                category: "Concepto",
+                icon: "💬",
+                question: "¿Qué es la ética comunicativa de Habermas?",
+                answer: "Es una ética dialógica o ética del discurso que propone que los acuerdos morales se logran a través del diálogo racional y la comunicación. Se basa en la teoría de la acción comunicativa y el concepto de democracia deliberativa."
+            },
+            {
+                category: "Autor",
+                icon: "👨‍🏫",
+                question: "¿Quién es Jürgen Habermas?",
+                answer: "Filósofo y sociólogo alemán contemporáneo. Su obra aborda la teoría de la acción comunicativa y la democracia deliberativa. Es considerado uno de los pensadores más influyentes de la ética contemporánea con herencia kantiana."
+            },
+            {
+                category: "Fundamento",
+                icon: "🗣️",
+                question: "¿Cuál es la idea central del uso del lenguaje según Habermas?",
+                answer: "Hablar es querer estar de acuerdo. No en sentido intencional, sino sustantivo: cualquier uso del lenguaje presupone la vocación de acordar con otro acerca de hechos o estados de cosas del mundo. Esta competencia comunicativa es universal."
+            },
+            {
+                category: "Concepto",
+                icon: "📋",
+                question: "¿Qué es un 'proceso formal' en la ética del discurso?",
+                answer: "Es un modelo que permite construir normas que no dependen de su contenido. 'Formal' refiere a las reglas racionales o esquemas abstractos que dan forma al contenido. Permite argumentar considerando los intereses de todos los participantes."
+            },
+            {
+                category: "Reglas",
+                icon: "⚖️",
+                question: "¿Cuál es la REGLA A de la ética del discurso?",
+                answer: "AUTONOMÍA: Cada participante puede expresar libremente aquellos argumentos que representan sus intereses, teniendo como horizonte la representación simultánea de los intereses potenciales del resto de sujetos afectados."
+            },
+            {
+                category: "Reglas",
+                icon: "🤝",
+                question: "¿Cuál es la REGLA B de la ética del discurso?",
+                answer: "SIMETRÍA: Los participantes son iguales en cuanto al valor de sus argumentaciones. Solo la coacción no violenta del mejor argumento se impondrá definitivamente - el que mejor representa los intereses de todo el colectivo."
+            },
+            {
+                category: "Reglas",
+                icon: "🔄",
+                question: "¿Cuál es la REGLA C de la ética del discurso?",
+                answer: "FALIBILIDAD: El consenso adquirido es falible, en la medida en que nuevas y futuras argumentaciones pueden criticar y mejorar el argumento considerado como el más válido de todos. Ningún consenso es definitivo."
+            },
+            {
+                category: "Concepto",
+                icon: "✅",
+                question: "¿Qué significa 'validez' en la ética comunicativa?",
+                answer: "La validez consiste en la aceptación intersubjetiva de un argumento que observa la universalidad de un interés común. Está dirigida a la producción de consensos: normas válidas construidas por individuos para regular un problema común."
+            },
+            {
+                category: "Concepto",
+                icon: "🎯",
+                question: "¿Por qué se llama 'ética pragmática'?",
+                answer: "Porque su instrumento es el lenguaje en uso. Se centra en la dimensión pragmática del lenguaje (cómo lo usamos en interacciones sociales), más allá de la sintaxis (reglas) y la semántica (significado)."
+            },
+            {
+                category: "Concepto",
+                icon: "🎬",
+                question: "¿Qué es la 'acción comunicativa'?",
+                answer: "Es el elemento crucial del consenso. La palabra 'acción' ligada a comunicación indica que Habermas pone acento en el uso del lenguaje en nuestras interacciones sociales. Hacer uso del lenguaje es poner en juego la potencialidad de un acuerdo racional."
+            },
+            {
+                category: "Lenguaje",
+                icon: "📚",
+                question: "¿Cuáles son las tres dimensiones del lenguaje?",
+                answer: "<ul><li><b>Sintaxis:</b> reglas para combinar y ordenar expresiones</li><li><b>Semántica:</b> significado de las palabras</li><li><b>Pragmática:</b> uso del lenguaje en contexto social (dimensión clave para Habermas)</li></ul>"
+            },
+            {
+                category: "Mundos",
+                icon: "🌍",
+                question: "¿Cuáles son las tres estructuras del mundo según Habermas?",
+                answer: "<ul><li><b>Mundo Objetivo:</b> hechos y entidades físicas (mesas, árboles, personas como cuerpos)</li><li><b>Mundo Social:</b> normas, valores, instituciones, significados culturales</li><li><b>Mundo Subjetivo:</b> sensaciones, emociones, ideas</li></ul>"
+            },
+            {
+                category: "Validez",
+                icon: "✓",
+                question: "¿Qué pretensión de validez se relaciona con el mundo objetivo?",
+                answer: "VERDAD: Al hacer referencia al mundo objetivo usando enunciados constatativos (ejemplo: 'es un árbol'), pretendemos que aquello que decimos es verdadero."
+            },
+            {
+                category: "Validez",
+                icon: "📜",
+                question: "¿Qué pretensión de validez se relaciona con el mundo social?",
+                answer: "RECTITUD: Al aludir al mundo social usando enunciados regulativos (ejemplo: 'esto es un acto de soborno'), pretendemos que aquello que decimos es recto o normativamente aceptable."
+            },
+            {
+                category: "Validez",
+                icon: "❤️",
+                question: "¿Qué pretensión de validez se relaciona con el mundo subjetivo?",
+                answer: "VERACIDAD o SINCERIDAD: Al hacer referencia al mundo subjetivo usando enunciados expresivos (ejemplo: 'estoy molesto'), pretendemos que aquello que decimos es sincero o veraz."
+            },
+            {
+                category: "Concepto",
+                icon: "🌟",
+                question: "¿Qué es la 'situación ideal del habla'?",
+                answer: "Es una comunicación libre de dominaciones, asimetrías e injusticias. Como partícipes de interacciones comunicativas, se presupone la posibilidad de un entendimiento racionalmente motivado. Es el horizonte al que tiende toda comunicación."
+            },
+            {
+                category: "Concepto",
+                icon: "🧠",
+                question: "¿Qué es el 'a priori del acuerdo moral'?",
+                answer: "Es un elemento universal y común en el acto de habla que hace posible que el entendimiento y el consenso primen sobre dogmatismos e imposiciones. Reside en la competencia comunicativa universal de todos los hablantes."
+            },
+            {
+                category: "Racionalidad",
+                icon: "💡",
+                question: "¿Qué caracteriza la racionalidad comunicativa?",
+                answer: "Es dialéctica porque se basa en el diálogo y la confrontación, no en el monólogo unidireccional. Es imposible determinar lo correcto o verdadero sin recurrir al diálogo, contando con la diferencia como motor para llegar a la reconciliación."
+            },
+            {
+                category: "Características",
+                icon: "🎓",
+                question: "¿Qué características comparte la ética de Habermas con la ética kantiana?",
+                answer: "<ul><li><b>Deontológica:</b> debemos obedecer normas de la razón</li><li><b>Universalista:</b> validez universal</li><li><b>Formalista:</b> importa la relación con la norma, no el contenido</li><li><b>Cognitivista:</b> basada en el conocimiento racional</li></ul>"
+            },
+            {
+                category: "Concepto",
+                icon: "👥",
+                question: "¿Qué significa que la reflexión ética es 'intersubjetiva o dialógica'?",
+                answer: "La ley moral es autoimpuesta, pero no puede proceder solo de la conciencia individual, debe ser consensuada social y democráticamente. El ser humano está hecho de lenguaje, y el lenguaje es comunicación que busca el consenso."
+            },
+            {
+                category: "Concepto",
+                icon: "🏛️",
+                question: "¿Qué es la 'comunidad de diálogo'?",
+                answer: "Es el espacio normativo donde las pretensiones de validez se desenvuelven en el plano de la formación de acuerdos. Estos acuerdos dan cuenta de la coordinación de acciones y están delimitados por la competencia comunicativa."
+            },
+            {
+                category: "Principios",
+                icon: "🌐",
+                question: "¿Qué implica reconocer la autonomía de cada persona en el diálogo?",
+                answer: "Quien entabla un diálogo considera al interlocutor como una persona con la que merece la pena entenderse para satisfacer intereses universalizables. Se respetan las peculiaridades de cada uno desde la unidad del entendimiento mutuo."
+            },
+            {
+                category: "Aplicación",
+                icon: "⚕️",
+                question: "En el caso de 'Mar Adentro', ¿qué argumenta Ramón sobre su derecho a morir?",
+                answer: "Ramón argumenta que la vida en su estado no es digna PARA ÉL. No juzga a otros tetrapléjicos. Pide que no lo juzguen ni a quien le ayude a morir. La muerte es parte de la vida, y aceptar migajas de libertad no es vivir dignamente."
+            },
+            {
+                category: "Aplicación",
+                icon: "⚖️",
+                question: "¿Cómo se aplica la ética comunicativa al caso de la eutanasia?",
+                answer: "Se debe: (1) escuchar argumentos de todas las partes afectadas, (2) garantizar autonomía y dignidad, (3) buscar consenso a través del diálogo racional, (4) respetar que cada ser humano es un fin en sí mismo, aplicando las tres reglas del discurso."
+            },
+            {
+                category: "Aplicación",
+                icon: "🏥",
+                question: "¿Cómo funcionaría un Comité de Bioética según la ética comunicativa?",
+                answer: "Debe respetar la democracia deliberativa, garantizar autonomía de todos los participantes, simetría en las argumentaciones, y reconocer la falibilidad de sus decisiones. Las decisiones tendrían validez universal y formal basadas en el mejor argumento."
+            }
+        ];
+
+        let currentCardIndex = 0;
+        let isFlipped = false;
+
+        function updateCard() {
+            const card = flashcardsData[currentCardIndex];
+            document.getElementById('cardNumber').textContent = currentCardIndex + 1;
+            document.querySelectorAll('.card-number')[1].textContent = currentCardIndex + 1;
+            document.getElementById('category').textContent = card.category;
+            document.querySelector('.icon').textContent = card.icon;
+            document.getElementById('question').textContent = card.question;
+            document.getElementById('answer').innerHTML = card.answer;
+            document.getElementById('current').textContent = currentCardIndex + 1;
+            document.getElementById('total').textContent = flashcardsData.length;
+
+            // Reset flip
+            if (isFlipped) {
+                flipCard();
+            }
+        }
+
+        function flipCard() {
+            const flashcard = document.getElementById('flashcard');
+            flashcard.classList.toggle('flipped');
+            isFlipped = !isFlipped;
+        }
+
+        function nextCard() {
+            currentCardIndex = (currentCardIndex + 1) % flashcardsData.length;
+            updateCard();
+        }
+
+        function previousCard() {
+            currentCardIndex = (currentCardIndex - 1 + flashcardsData.length) % flashcardsData.length;
+            updateCard();
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowRight') {
+                nextCard();
+            } else if (event.key === 'ArrowLeft') {
+                previousCard();
+            } else if (event.key === ' ' || event.key === 'Enter') {
+                event.preventDefault();
+                flipCard();
+            }
+        });
+
+        // Initialize
+        updateCard();
+    </script>
+</body>
+</html>
